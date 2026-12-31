@@ -1977,13 +1977,26 @@ peekModal.addEventListener('click', (e) => {
 });
 
 /* ---------- ПОЛНЫЙ ЭКРАН ---------- */
+// В Android-приложении (WebView) полноэкранный режим переключается через мост AndroidHost.
+const hasAndroidHost = !!(window.AndroidHost && typeof window.AndroidHost.setFullscreen === 'function');
+
 function updateFullscreenButton() {
-    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const isFs = hasAndroidHost
+        ? window.AndroidHost.isFullscreen()
+        : !!(document.fullscreenElement || document.webkitFullscreenElement);
     fullscreenBtn.textContent = isFs ? '⛶ Выйти' : '⛶ Экран';
     fullscreenBtn.title = isFs ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим';
 }
 
 fullscreenBtn.onclick = () => {
+    if (hasAndroidHost) {
+        const next = !window.AndroidHost.isFullscreen();
+        window.AndroidHost.setFullscreen(next);
+        updateFullscreenButton();
+        setTimeout(updateFullscreenButton, 60);
+        setTimeout(() => { setupBoard(); render(); }, 150);
+        return;
+    }
     const el = document.documentElement;
     if (document.fullscreenElement || document.webkitFullscreenElement) {
         const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
@@ -2003,7 +2016,7 @@ document.addEventListener('webkitfullscreenchange', () => {
     setTimeout(() => { setupBoard(); render(); }, 150);
 });
 
-if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled && !document.msFullscreenEnabled) {
+if (!hasAndroidHost && !document.fullscreenEnabled && !document.webkitFullscreenEnabled && !document.msFullscreenEnabled) {
     fullscreenBtn.style.display = 'none';
 }
 updateFullscreenButton();

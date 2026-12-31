@@ -24,10 +24,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build Android APK
+        run: python3 android/build_apk.py
+
       - name: Prepare site
         run: |
           mkdir -p _site
           cp "могила королей.html" _site/index.html
+          cp dist/mking.apk _site/mking.apk
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
