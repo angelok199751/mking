@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Гробница Наполеона</title>
+    <style>
+        :root {
+            --cw: 80px;
+            --ch: 115px;
+            --cfont: 20px;
+            --ifont: 11px;
+            --lfont: 11px;
+
+            --table-bg: #34735b;
+            --table-bg-alt: #265a47;
+            --card-bg: #f6f3ea;
+            --card-border: #3d4440;
+            --card-red: #c0392b;
+            --card-black: #24282b;
+            --card-back-a: #3c4f61;
+            --card-back-b: #2f3f4f;
+            --card-shadow: rgba(0, 0, 0, 0.32);
+            --slot-border: rgba(255, 255, 255, 0.28);
+            --slot-bg: rgba(0, 0, 0, 0.08);
+            --slot-label: rgba(255, 255, 255, 0.8);
+            --msg-bg: rgba(0, 0, 0, 0.48);
+            --msg-text: #f5f5f5;
+            --btn-text: #ffffff;
+            --btn-new: #cf5a55;
+            --btn-new-hover: #b64742;
+            --btn-undo: #3b7aa8;
+            --btn-undo-hover: #2f658c;
+            --btn-theme: #5d6d7e;
+            --btn-theme-hover: #4b5a69;
+            --btn-next: #c9862f;
+            --btn-next-hover: #ae7222;
+            --btn-disabled: #4a5450;
+            --toggle-bg: rgba(0, 0, 0, 0.35);
+            --toggle-hover: rgba(0, 0, 0, 0.5);
+            --toggle-active: #2f7897;
+            --toggle-active-hover: #266481;
+            --selection: #f4d35e;
+            --badge-bg: rgba(20, 30, 40, 0.82);
+            --badge-text: #ffffff;
+            --modal-overlay: rgba(0, 0, 0, 0.5);
+            --modal-bg: #23313f;
+            --modal-text: #eef2f5;
+            --modal-btn: #55606b;
+            --modal-btn-hover: #66727e;
+            --modal-primary: #2e8b57;
+            --modal-primary-hover: #257347;
+            --panel-bg: #1f2d33;
+            --panel-text: #eef2f0;
+            --panel-border: rgba(255, 255, 255, 0.12);
+            --panel-option-bg: rgba(255, 255, 255, 0.06);
+            --panel-option-hover: rgba(255, 255, 255, 0.12);
+        }
+
+        :root[data-theme="classic"] {
+            --table-bg: #27ae60;
+            --table-bg-alt: #1f9452;
+            --card-bg: #ffffff;
+            --card-border: #333333;
+            --card-red: #d00000;
+            --card-black: #111111;
+            --card-back-a: #34495e;
+            --card-back-b: #2c3e50;
+            --card-shadow: rgba(0, 0, 0, 0.35);
+            --slot-border: rgba(255, 255, 255, 0.35);
+            --slot-bg: rgba(0, 0, 0, 0.08);
+            --slot-label: rgba(255, 255, 255, 0.85);
+            --msg-bg: rgba(0, 0, 0, 0.55);
+            --msg-text: #ffffff;
+            --btn-new: #e74c3c;
+            --btn-new-hover: #c0392b;
+            --btn-undo: #2980b9;
+            --btn-undo-hover: #1f6391;
+            --btn-theme: #7f8c8d;
+            --btn-theme-hover: #6c7a7b;
+            --btn-next: #f39c12;
+            --btn-next-hover: #e67e22;
+            --btn-disabled: #555555;
+            --toggle-bg: rgba(0, 0, 0, 0.45);
+            --toggle-hover: rgba(0, 0, 0, 0.65);
+            --toggle-active: #2980b9;
+            --toggle-active-hover: #1f6391;
+            --selection: #f1c40f;
+            --badge-bg: rgba(20, 30, 40, 0.85);
+            --badge-text: #ffffff;
+            --modal-overlay: rgba(0, 0, 0, 0.5);
+            --modal-bg: #1f2d3d;
+            --modal-text: #ffffff;
+            --modal-btn: #55606b;
+            --modal-btn-hover: #66727e;
+            --modal-primary: #27ae60;
+            --modal-primary-hover: #1e8c4c;
+            --panel-bg: #1f2d3d;
+            --panel-text: #ffffff;
+            --panel-border: rgba(255, 255, 255, 0.12);
+            --panel-option-bg: rgba(255, 255, 255, 0.06);
+            --panel-option-hover: rgba(255, 255, 255, 0.12);
+        }
+
+        :root[data-theme="dark"] {
+            --table-bg: #232f3a;
+            --table-bg-alt: #172029;
+            --card-bg: #e6e2d8;
+            --card-border: #2f353b;
+            --card-red: #c94f42;
+            --card-black: #22262a;
+            --card-back-a: #344452;
+            --card-back-b: #283541;
+            --card-shadow: rgba(0, 0, 0, 0.5);
+            --slot-border: rgba(255, 255, 255, 0.2);
+            --slot-bg: rgba(255, 255, 255, 0.03);
+            --slot-label: rgba(255, 255, 255, 0.62);
+            --msg-bg: rgba(0, 0, 0, 0.62);
+            --msg-text: #e8ecef;
+            --btn-new: #a94b47;
+            --btn-new-hover: #923e3a;
+            --btn-undo: #346e98;
+            --btn-undo-hover: #2b5c7f;
+            --btn-theme: #4a5866;
+            --btn-theme-hover: #3d4a56;
+            --btn-next: #a9772f;
+            --btn-next-hover: #906423;
+            --btn-disabled: #3c454d;
+            --toggle-bg: rgba(255, 255, 255, 0.1);
+            --toggle-hover: rgba(255, 255, 255, 0.16);
+            --toggle-active: #2f7897;
+            --toggle-active-hover: #266481;
+            --selection: #e6c65a;
+            --badge-bg: rgba(10, 15, 20, 0.9);
+            --badge-text: #f0f0f0;
+            --modal-overlay: rgba(0, 0, 0, 0.65);
+            --modal-bg: #101820;
+            --modal-text: #e6e9ec;
+            --modal-btn: #3f4b56;
+            --modal-btn-hover: #4c5965;
+            --modal-primary: #2b7a4b;
+            --modal-primary-hover: #23653e;
+            --panel-bg: #141d25;
+            --panel-text: #e6e9ec;
+            --panel-border: rgba(255, 255, 255, 0.1);
+            --panel-option-bg: rgba(255, 255, 255, 0.05);
+            --panel-option-hover: rgba(255, 255, 255, 0.1);
+        }
+
+        :root[data-theme="blue"] {
+            --table-bg: #2b4d68;
+            --table-bg-alt: #1e374c;
+            --card-bg: #eef1ef;
+            --card-border: #34414c;
+            --card-red: #c24b45;
+            --card-black: #202a32;
+            --card-back-a: #3d566e;
+            --card-back-b: #30465b;
+            --card-shadow: rgba(0, 0, 0, 0.35);
+            --slot-border: rgba(255, 255, 255, 0.24);
+            --slot-bg: rgba(0, 0, 0, 0.08);
+            --slot-label: rgba(255, 255, 255, 0.75);
+            --msg-bg: rgba(0, 0, 0, 0.5);
+            --msg-text: #eef3f6;
+            --btn-new: #b95550;
+            --btn-new-hover: #a04641;
+            --btn-undo: #3a7aa3;
+            --btn-undo-hover: #2f6588;
+            --btn-theme: #51687a;
+            --btn-theme-hover: #425767;
+            --btn-next: #b9853a;
+            --btn-next-hover: #a17230;
+            --btn-disabled: #3f4c58;
+            --toggle-bg: rgba(0, 0, 0, 0.32);
+            --toggle-hover: rgba(0, 0, 0, 0.46);
+            --toggle-active: #337d9e;
+            --toggle-active-hover: #2a6985;
+            --selection: #f0d46a;
+            --badge-bg: rgba(15, 28, 40, 0.85);
+            --badge-text: #ffffff;
+            --modal-overlay: rgba(0, 0, 0, 0.5);
+            --modal-bg: #1c2f3f;
+            --modal-text: #eef2f5;
+            --modal-btn: #46606f;
+            --modal-btn-hover: #3a5260;
+            --modal-primary: #2e8b57;
+            --modal-primary-hover: #257347;
+            --panel-bg: #1b2d3c;
+            --panel-text: #edf2f5;
+            --panel-border: rgba(255, 255, 255, 0.12);
+            --panel-option-bg: rgba(255, 255, 255, 0.06);
+            --panel-option-hover: rgba(255, 255, 255, 0.12);
+        }
+
+        :root[data-theme="sepia"] {
+            --table-bg: #7d6a53;
+            --table-bg-alt: #655441;
+            --card-bg: #faf0dc;
+            --card-border: #594a3b;
+            --card-red: #b5452f;
+            --card-black: #3a2f26;
+            --card-back-a: #6e5a46;
+            --card-back-b: #5b4937;
+            --card-shadow: rgba(40, 25, 10, 0.32);
+            --slot-border: rgba(255, 250, 240, 0.32);
+            --slot-bg: rgba(60, 40, 20, 0.1);
+            --slot-label: rgba(255, 248, 235, 0.82);
+            --msg-bg: rgba(45, 30, 15, 0.5);
+            --msg-text: #fff7e8;
+            --btn-new: #b05a48;
+            --btn-new-hover: #974a3a;
+            --btn-undo: #6f7f8c;
+            --btn-undo-hover: #5e6d79;
+            --btn-theme: #83705a;
+            --btn-theme-hover: #6f5e4b;
+            --btn-next: #b9873f;
+            --btn-next-hover: #a17332;
+            --btn-disabled: #6a6053;
+            --toggle-bg: rgba(40, 25, 10, 0.38);
+            --toggle-hover: rgba(40, 25, 10, 0.52);
+            --toggle-active: #8a6f4d;
+            --toggle-active-hover: #775f41;
+            --selection: #ffe08a;
+            --badge-bg: rgba(50, 35, 20, 0.85);
+            --badge-text: #fff7e8;
+            --modal-overlay: rgba(30, 20, 10, 0.55);
+            --modal-bg: #3b2f24;
+            --modal-text: #fbf1df;
+            --modal-btn: #6b5946;
+            --modal-btn-hover: #5c4b3a;
+            --modal-primary: #7f8a4e;
+            --modal-primary-hover: #6c7742;
+            --panel-bg: #3a2e23;
+            --panel-text: #fbf1df;
+            --panel-border: rgba(255, 255, 255, 0.12);
+            --panel-option-bg: rgba(255, 255, 255, 0.06);
+            --panel-option-hover: rgba(255, 255, 255, 0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            height: 100dvh;
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: radial-gradient(circle at 50% 42%, var(--table-bg) 0%, var(--table-bg-alt) 100%);
+        }
+
+        .top-btn {
+            position: absolute;
+            top: 20px;
+            padding: 10px 18px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            color: var(--btn-text);
+            font-size: 15px;
+            font-weight: bold;
+            z-index: 5000;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: background-color 0.15s ease;
+        }
+        #new-game-btn { right: 20px; background-color: var(--btn-new); }
+        #new-game-btn:hover { background-color: var(--btn-new-hover); }
+        #undo-btn { right: 150px; background-color: var(--btn-undo); }
+        #undo-btn:hover { background-color: var(--btn-undo-hover); }
+        #undo-btn:disabled { background-color: var(--btn-disabled); cursor: default; opacity: .6; }
+        #theme-btn { right: 286px; background-color: var(--btn-theme); }
+        #theme-btn:hover { background-color: var(--btn-theme-hover); }
+        #sound-btn { right: 385px; background-color: var(--btn-undo); }
+        #sound-btn:hover { background-color: var(--btn-undo-hover); }
+        #sound-btn.muted { background-color: var(--btn-disabled); }
+        #sound-btn.muted:hover { filter: brightness(1.15); }
+        #fullscreen-btn { display: none; right: 480px; background-color: var(--btn-theme); }
+        #fullscreen-btn:hover { background-color: var(--btn-theme-hover); }
+
+        #peek-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 5000;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            min-width: 62px;
+            padding: 0 12px;
+            border: none;
+            border-radius: 999px;
+            background-color: var(--toggle-bg);
+            color: var(--btn-text);
+            font-size: 15px;
+            font-weight: bold;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            white-space: nowrap;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+        }
+        #peek-btn:hover { background-color: var(--toggle-hover); }
+        #peek-btn:active { transform: scale(0.96); }
+        #peek-btn.active {
+            background-color: var(--selection);
+            color: #1f2328;
+            box-shadow: 0 0 0 2px var(--selection), 0 0 16px var(--selection);
+        }
+        #peek-btn:disabled {
+            opacity: 0.5;
+            cursor: default;
+            background-color: var(--btn-disabled);
+            color: var(--btn-text);
+            box-shadow: none;
+        }
+        #peek-btn .peek-icon { font-size: 17px; line-height: 1; }
+
+        #message {
+            position: absolute;
+            top: 62px;
+            left: 20px;
+            font-size: 14px;
+            color: var(--msg-text);
+            background-color: var(--msg-bg);
+            padding: 8px 16px;
+            border-radius: 5px;
+            z-index: 5000;
+            max-width: 230px;
+        }
+
+        .slot {
+            position: absolute;
+            border: 2px dashed var(--slot-border);
+            border-radius: 4px;
+            background-color: var(--slot-bg);
+            overflow: visible;
+        }
+
+        .slot.vertical { width: var(--cw); height: var(--ch); }
+
+        .slot.has-stack::after {
+            content: '';
+            position: absolute;
+            left: -2px;
+            top: -2px;
+            width: calc(100% + 4px);
+            height: calc(100% + 4px + var(--spread, 16px));
+            z-index: 1;
+        }
+
+        .slot-label {
+            position: absolute;
+            bottom: 3px;
+            left: 0;
+            font-size: var(--lfont);
+            color: var(--slot-label);
+            text-align: center;
+            width: 100%;
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+        }
+
+        .card {
+            width: var(--cw);
+            height: var(--ch);
+            background-color: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 5px;
+            position: absolute;
+            left: var(--x, 0px);
+            top: var(--y, 0px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: var(--cfont);
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 1px 1px 4px var(--card-shadow);
+            transition: left 0.18s ease, top 0.18s ease, opacity 0.12s ease, transform 0.1s, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            z-index: var(--z, 10);
+            opacity: var(--op, 1);
+            pointer-events: var(--pe, auto);
+        }
+        .card:hover { transform: scale(1.05); }
+        .card.red { color: var(--card-red); }
+        .card.black { color: var(--card-black); }
+        .card.back {
+            background: repeating-linear-gradient(45deg, var(--card-back-a), var(--card-back-a) 9px, var(--card-back-b) 9px, var(--card-back-b) 18px);
+            color: transparent;
+        }
+        .card .corner {
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            font-size: var(--ifont);
+            line-height: 1;
+            font-weight: 700;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .card .corner .suit { font-size: 0.9em; }
+
+        .slot:hover > .card {
+            left: var(--hx, var(--x, 0px));
+            top: var(--hy, var(--y, 0px));
+            opacity: 1;
+            pointer-events: auto;
+            z-index: var(--hz, 100);
+        }
+        .card.selected {
+            outline: 3px solid var(--selection);
+            box-shadow: 0 0 12px var(--selection);
+            z-index: 200;
+        }
+        .slot:hover > .card.selected {
+            outline: 3px solid var(--selection);
+            box-shadow: 0 0 12px var(--selection);
+        }
+
+        .stack-badge {
+            position: absolute;
+            right: 5px;
+            top: calc(var(--spread, 16px) + 5px);
+            z-index: 500;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            font-size: var(--ifont);
+            font-weight: 700;
+            line-height: 1;
+            padding: 2px 5px;
+            border-radius: 8px;
+            pointer-events: none;
+            transition: opacity 0.12s ease;
+        }
+        .slot:hover > .stack-badge { opacity: 0; }
+
+        #next-round-btn {
+            position: absolute;
+            padding: 10px 18px;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--btn-next);
+            color: var(--btn-text);
+            font-size: 14px;
+            font-weight: bold;
+            display: none;
+            z-index: 5000;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            white-space: nowrap;
+            right: 30px;
+            transition: background-color 0.15s ease;
+        }
+        #next-round-btn:hover { background-color: var(--btn-next-hover); }
+
+        #waste-stack-toggle {
+            position: absolute;
+            padding: 7px 12px;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--toggle-bg);
+            color: var(--btn-text);
+            font-size: 13px;
+            font-weight: bold;
+            z-index: 5000;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            white-space: nowrap;
+            transition: background-color 0.15s ease;
+        }
+        #waste-stack-toggle:hover { background-color: var(--toggle-hover); }
+        #waste-stack-toggle.active { background-color: var(--toggle-active); }
+        #waste-stack-toggle.active:hover { background-color: var(--toggle-active-hover); }
+
+        #theme-panel {
+            position: absolute;
+            top: 66px;
+            right: 20px;
+            width: 230px;
+            background: var(--panel-bg);
+            color: var(--panel-text);
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            padding: 12px;
+            z-index: 5500;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+        }
+        #theme-panel.hidden { display: none; }
+        .theme-panel-title {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            opacity: 0.85;
+        }
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            background: var(--panel-option-bg);
+            color: var(--panel-text);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.12s ease, border-color 0.12s ease;
+        }
+        .theme-option:last-child { margin-bottom: 0; }
+        .theme-option:hover { background: var(--panel-option-hover); }
+        .theme-option.active { border-color: var(--selection); }
+        .theme-swatch {
+            width: 28px;
+            height: 20px;
+            border-radius: 5px;
+            flex: 0 0 auto;
+            border: 1px solid rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            background: var(--sw1);
+        }
+        .theme-swatch::after {
+            content: '';
+            position: absolute;
+            right: 4px;
+            top: 4px;
+            width: 10px;
+            height: 12px;
+            border-radius: 2px;
+            background: var(--sw2);
+            border: 1px solid rgba(0,0,0,0.25);
+        }
+        .theme-option .theme-check {
+            margin-left: auto;
+            color: var(--selection);
+            font-weight: bold;
+            visibility: hidden;
+        }
+        .theme-option.active .theme-check { visibility: visible; }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--modal-overlay);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 6000;
+        }
+        .modal-overlay.hidden { display: none; }
+        .modal-box {
+            background: var(--modal-bg);
+            color: var(--modal-text);
+            border-radius: 12px;
+            padding: 24px 28px;
+            width: 380px;
+            max-width: 90vw;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .modal-title { font-size: 22px; font-weight: bold; margin-bottom: 8px; }
+        .modal-text { font-size: 15px; opacity: 0.9; margin-bottom: 18px; }
+        .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .modal-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            background: var(--modal-btn);
+            color: #ffffff;
+        }
+        .modal-btn:hover { background: var(--modal-btn-hover); }
+        .modal-btn.primary { background: var(--modal-primary); }
+        .modal-btn.primary:hover { background: var(--modal-primary-hover); }
+
+        /* ---------- МОБИЛЬНАЯ АДАПТАЦИЯ (только оформление, разметка та же) ---------- */
+        @media (max-width: 720px) {
+            .top-btn {
+                top: 8px;
+                padding: 8px;
+                font-size: 0;
+                min-width: 40px;
+                height: 40px;
+                line-height: 1;
+                border-radius: 6px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .top-btn::before {
+                font-size: 18px;
+                display: inline-block;
+            }
+            #new-game-btn { right: 8px; }
+            #new-game-btn::before { content: '🆕'; }
+            #undo-btn { right: 56px; }
+            #undo-btn::before { content: '↶'; }
+            #theme-btn { right: 104px; }
+            #theme-btn::before { content: '🎨'; }
+            #sound-btn { right: 152px; }
+            #sound-btn::before { content: '🔊'; }
+            #sound-btn.muted::before { content: '🔇'; }
+            #fullscreen-btn { right: 200px; display: inline-flex; }
+            #fullscreen-btn::before { content: '⛶'; }
+
+            #peek-btn {
+                top: 8px;
+                left: 8px;
+                height: 40px;
+                min-width: 56px;
+                padding: 0 10px;
+                font-size: 14px;
+            }
+            #peek-btn .peek-icon { font-size: 17px; }
+
+            #message {
+                top: 52px;
+                left: 8px;
+                right: 8px;
+                max-width: none;
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+
+            #theme-panel {
+                width: 200px;
+                top: 52px;
+                right: 8px;
+            }
+
+            #waste-stack-toggle {
+                font-size: 12px;
+                padding: 6px 10px;
+                left: 8px !important;
+                top: 84px !important;
+            }
+            #next-round-btn {
+                font-size: 13px;
+                padding: 8px 14px;
+            }
+
+            .card:hover { transform: none; }
+            .slot:hover > .card {
+                left: var(--x, 0px);
+                top: var(--y, 0px);
+                z-index: var(--z, 10);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="message">Нажмите "Новая Игра"</div>
+    <button id="peek-btn" aria-pressed="false" title="Режим «Никто ничего не видел»"><span class="peek-icon" aria-hidden="true">👁️</span><span id="peek-count">5</span></button>
+    <button id="sound-btn" class="top-btn" aria-pressed="true" title="Включить или выключить звуки карт">Звук: вкл</button>
+    <button id="fullscreen-btn" class="top-btn" title="Полноэкранный режим">⛶ Экран</button>
+    <button id="theme-btn" class="top-btn" aria-haspopup="true" aria-expanded="false">Тема ▾</button>
+    <button id="undo-btn" class="top-btn" disabled>↶ Отменить</button>
+    <button id="new-game-btn" class="top-btn">Новая Игра</button>
+    <button id="next-round-btn">Следующий кон</button>
+    <button id="waste-stack-toggle" title="Показывать стопки сброса с развёртыванием при наведении">Раскрывать сброс: выкл</button>
+    <div id="theme-panel" class="hidden" role="group" aria-label="Выбор темы">
+        <div class="theme-panel-title">Тема оформления</div>
+        <div id="theme-options"></div>
+    </div>
+    <div id="board"></div>
+    <div id="win-modal" class="modal-overlay hidden">
+        <div class="modal-box" role="dialog" aria-modal="true">
+            <div class="modal-title">Все короли собраны!</div>
+            <div class="modal-text">Начать новую игру?</div>
+            <div class="modal-actions">
+                <button id="win-new-game" class="modal-btn primary">Начать новую игру</button>
+                <button id="win-stay" class="modal-btn">Остаться</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const SUITS = ['♠', '♥', '♦', '♣'];
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const FOUNDATION_SUITS = ['♥', '♠', '♣', '♦'];
+
+const TABLEAU_WALL_MAP = [0, 1, 2, 3];
+const SIDE_NAMES = ['В', 'П', 'Н', 'Л'];
+
+let stockPile = [];
+let wastePiles = [[], [], [], [], []];
+let currentWasteIndex = 0;
+let currentRound = 5;
+
+let foundations = [[], [], [], []];
+let tableaus = [[], [], [], []];
+let reservesR2 = [[], [], [], []];
+let reserveR1 = [];
+
+let historyStack = [];
+let selection = null;
+let wasteStackMode = false;
+
+const PEEK_MAX_ATTEMPTS = 5;
+let peekAttempts = PEEK_MAX_ATTEMPTS;
+let peekMode = false;
+
+const board = document.getElementById('board');
+const msgBox = document.getElementById('message');
+const nextRoundBtn = document.getElementById('next-round-btn');
+const newGameBtn = document.getElementById('new-game-btn');
+const undoBtn = document.getElementById('undo-btn');
+const wasteToggleBtn = document.getElementById('waste-stack-toggle');
+const winModal = document.getElementById('win-modal');
+const winNewGameBtn = document.getElementById('win-new-game');
+const winStayBtn = document.getElementById('win-stay');
+const themeBtn = document.getElementById('theme-btn');
+const themePanel = document.getElementById('theme-panel');
+const themeOptionsWrap = document.getElementById('theme-options');
+const soundBtn = document.getElementById('sound-btn');
+const fullscreenBtn = document.getElementById('fullscreen-btn');
+const peekBtn = document.getElementById('peek-btn');
+const peekCount = document.getElementById('peek-count');
+
+const THEMES = [
+    { id: 'soft',    name: 'Мягкий зелёный', sw1: '#34735b', sw2: '#f6f3ea' },
+    { id: 'dark',    name: 'Тёмная',         sw1: '#232f3a', sw2: '#e6e2d8' },
+    { id: 'blue',    name: 'Ночная синяя',   sw1: '#2b4d68', sw2: '#eef1ef' },
+    { id: 'sepia',   name: 'Сепия',          sw1: '#7d6a53', sw2: '#faf0dc' },
+    { id: 'classic', name: 'Классическая',   sw1: '#27ae60', sw2: '#ffffff' }
+];
+const THEME_STORAGE_KEY = 'napoleon_tomb_theme';
+
+/* ---------- ЗВУК (Web Audio API) ---------- */
+const SOUND_STORAGE_KEY = 'napoleon_tomb_sound';
+let audioCtx = null;
+let soundEnabled = true;
+let masterIn = null;
+
+function loadSoundPref() {
+    try {
+        const v = localStorage.getItem(SOUND_STORAGE_KEY);
+        if (v === '0') soundEnabled = false;
+        else if (v === '1') soundEnabled = true;
+    } catch (e) {}
+}
+
+function ensureAudio() {
+    if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+    }
+    try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 4200;
+        lp.Q.value = 0.5;
+        const g = audioCtx.createGain();
+        g.gain.value = 0.72;
+        lp.connect(g).connect(audioCtx.destination);
+        masterIn = lp;
+        return audioCtx;
+    } catch (e) { return null; }
+}
+
+function outNode(ctx) {
+    return masterIn || ctx.destination;
+}
+
+function playNoise(ctx, duration, filterFreq, gainPeak, filterType = 'bandpass', q = 0.8, delay = 0, attack = 0.02) {
+    const sr = ctx.sampleRate;
+    const len = Math.max(1, Math.floor(sr * duration));
+    const buffer = ctx.createBuffer(1, len, sr);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.value = filterFreq;
+    filter.Q.value = q;
+    const g = ctx.createGain();
+    const now = ctx.currentTime + delay;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(gainPeak, now + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    src.connect(filter).connect(g).connect(outNode(ctx));
+    src.start(now);
+    src.stop(now + duration + 0.03);
+}
+
+function playTone(ctx, freq, duration, gainPeak, delay = 0, attack = 0.02) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const now = ctx.currentTime + delay;
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(gainPeak, now + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g).connect(outNode(ctx));
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+}
+
+function playSound(type) {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+        switch (type) {
+            case 'deal':
+                playNoise(ctx, 0.22, 1700, 0.11, 'bandpass', 0.7, 0, 0.025);
+                playNoise(ctx, 0.16, 800, 0.07, 'lowpass', 0.6, 0.015, 0.03);
+                break;
+            case 'pick':
+                playNoise(ctx, 0.10, 2000, 0.09, 'bandpass', 0.8, 0, 0.015);
+                break;
+            case 'place':
+                playNoise(ctx, 0.14, 1100, 0.12, 'bandpass', 0.7, 0, 0.02);
+                playNoise(ctx, 0.10, 450, 0.08, 'lowpass', 0.6, 0.012, 0.02);
+                break;
+            case 'invalid':
+                playNoise(ctx, 0.11, 280, 0.10, 'lowpass', 0.5, 0, 0.02);
+                playNoise(ctx, 0.13, 240, 0.09, 'lowpass', 0.5, 0.11, 0.02);
+                break;
+            case 'undo':
+                playNoise(ctx, 0.14, 1400, 0.09, 'bandpass', 0.7, 0, 0.02);
+                break;
+            case 'win':
+                playTone(ctx, 523.25, 0.34, 0.10, 0, 0.05);
+                playTone(ctx, 659.25, 0.34, 0.10, 0.13, 0.05);
+                playTone(ctx, 783.99, 0.40, 0.10, 0.26, 0.05);
+                playTone(ctx, 1046.5, 0.55, 0.11, 0.39, 0.06);
+                break;
+        }
+    } catch (e) {}
+}
+
+function updateSoundButton() {
+    soundBtn.textContent = soundEnabled ? 'Звук: вкл' : 'Звук: выкл';
+    soundBtn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+    soundBtn.classList.toggle('muted', !soundEnabled);
+}
+
+soundBtn.onclick = () => {
+    soundEnabled = !soundEnabled;
+    updateSoundButton();
+    try { localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled ? '1' : '0'); } catch (e) {}
+    if (soundEnabled) playSound('pick');
+};
+
+loadSoundPref();
+updateSoundButton();
+
+const isMobileLayout = () => window.innerWidth <= 720;
+
+const BASE_W = 80, BASE_H = 115, BASE_GAP = 16, BASE_SPREAD = 16;
+const TOP_MARGIN_DESKTOP = 62;
+const TOP_MARGIN_MOBILE = 118;
+const BOTTOM_MARGIN = 6;
+let V_W = BASE_W, V_H = BASE_H, GAP = BASE_GAP, STACK_SPREAD = BASE_SPREAD;
+
+function createDeck() {
+    let deck = [];
+    for (let d = 0; d < 2; d++)
+        for (let s of SUITS)
+            for (let r of RANKS)
+                deck.push({ suit: s, rank: r, id: `${d}-${s}-${r}` });
+    for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+}
+
+function snapshot() {
+    historyStack.push({
+        stockPile: stockPile.map(c => ({...c})),
+        wastePiles: wastePiles.map(p => p.map(c => ({...c}))),
+        currentWasteIndex,
+        currentRound,
+        foundations: foundations.map(p => p.map(c => ({...c}))),
+        tableaus: tableaus.map(p => p.map(c => ({...c}))),
+        reservesR2: reservesR2.map(p => p.map(c => ({...c}))),
+        reserveR1: reserveR1.map(c => ({...c})),
+        peekAttempts: peekAttempts
+    });
+    updateUndoButton();
+}
+
+function restoreSnapshot(snap) {
+    stockPile = snap.stockPile.map(c => ({...c}));
+    wastePiles = snap.wastePiles.map(p => p.map(c => ({...c})));
+    currentWasteIndex = snap.currentWasteIndex;
+    currentRound = snap.currentRound;
+    foundations = snap.foundations.map(p => p.map(c => ({...c})));
+    tableaus = snap.tableaus.map(p => p.map(c => ({...c})));
+    reservesR2 = snap.reservesR2.map(p => p.map(c => ({...c})));
+    reserveR1 = snap.reserveR1.map(c => ({...c}));
+    peekAttempts = typeof snap.peekAttempts === 'number' ? snap.peekAttempts : PEEK_MAX_ATTEMPTS;
+    selection = null;
+    updatePeekUI();
+    render();
+    updateUndoButton();
+}
+
+function undo() {
+    if (historyStack.length === 0) return;
+    const snap = historyStack.pop();
+    hideWinModal();
+    restoreSnapshot(snap);
+    playSound('undo');
+    msgBox.textContent = "Ход отменён.";
+}
+
+function updateUndoButton() {
+    undoBtn.disabled = historyStack.length === 0;
+}
+
+function newGame() {
+    hideWinModal();
+    const deck = createDeck();
+    foundations = [[], [], [], []];
+    tableaus = [[], [], [], []];
+    reservesR2 = [[], [], [], []];
+    reserveR1 = [];
+    stockPile = [...deck];
+    wastePiles = [[], [], [], [], []];
+    currentWasteIndex = 0;
+    currentRound = 5;
+    historyStack = [];
+    selection = null;
+    peekAttempts = PEEK_MAX_ATTEMPTS;
+    peekMode = false;
+
+    updatePeekUI();
+    setupBoard();
+    dealInitial();
+    render();
+    playSound('deal');
+    msgBox.textContent = "Игра началась. База 1 — ♥, База 2 — ♠, База 3 — ♣, База 4 — ♦. Ctrl+Z — отмена.";
+    nextRoundBtn.style.display = 'none';
+    updateUndoButton();
+}
+
+function setupBoard() {
+    board.innerHTML = '';
+
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const topMargin = isMobileLayout() ? TOP_MARGIN_MOBILE : TOP_MARGIN_DESKTOP;
+
+    const reqBoardH = 4 * (BASE_H + BASE_GAP) + BASE_H + BASE_SPREAD;
+    const reqBoardW = 4 * (BASE_W + BASE_GAP) + BASE_W;
+    let scale = Math.min(1, (H - topMargin - BOTTOM_MARGIN) / reqBoardH, (W - 24) / reqBoardW);
+    scale = Math.max(0.42, scale);
+
+    V_W = Math.round(BASE_W * scale);
+    V_H = Math.round(BASE_H * scale);
+    GAP = Math.round(BASE_GAP * scale);
+    STACK_SPREAD = Math.round(BASE_SPREAD * scale);
+
+    const rs = document.documentElement.style;
+    rs.setProperty('--cw', V_W + 'px');
+    rs.setProperty('--ch', V_H + 'px');
+    rs.setProperty('--spread', STACK_SPREAD + 'px');
+    rs.setProperty('--cfont', Math.round(20 * scale) + 'px');
+    rs.setProperty('--ifont', Math.max(8, Math.round(11 * scale)) + 'px');
+    rs.setProperty('--lfont', Math.max(8, Math.round(11 * scale)) + 'px');
+
+    const stepX = V_W + GAP;
+    const stepY = V_H + GAP;
+
+    const boardH = 4 * stepY + V_H + STACK_SPREAD;
+    const topY = Math.max(topMargin, Math.round((H - boardH) / 2));
+    const cx = Math.round(W / 2 - V_W / 2);
+    const cy = topY + 2 * stepY;
+
+    addSlot('R1',   cx,             cy,             'vertical', 'Центр');
+    addSlot('R2_T', cx,             cy - stepY,     'vertical', 'Стена В');
+    addSlot('R2_B', cx,             cy + stepY,     'vertical', 'Стена Н');
+    addSlot('R2_L', cx - stepX,     cy,             'vertical', 'Стена Л');
+    addSlot('R2_R', cx + stepX,     cy,             'vertical', 'Стена П');
+
+    addSlot('T3', cx - stepX * 2, cy, 'vertical', 'Игровая Л', false, true);
+    addSlot('T1', cx + stepX * 2, cy, 'vertical', 'Игровая П', false, true);
+
+    addSlot('F0', cx - stepX, cy - stepY, 'vertical', 'База 1 ♥');
+    addSlot('F1', cx + stepX, cy - stepY, 'vertical', 'База 2 ♠');
+    addSlot('F2', cx - stepX, cy + stepY, 'vertical', 'База 3 ♣');
+    addSlot('F3', cx + stepX, cy + stepY, 'vertical', 'База 4 ♦');
+
+    addSlot('T0', cx, cy - stepY * 2, 'vertical', 'Игровая В', false, true);
+    addSlot('T2', cx, cy + stepY * 2, 'vertical', 'Игровая Н', false, true);
+
+    const stockX = W - V_W - 30;
+    const stockY = isMobileLayout() ? 100 : 80;
+    addSlot('STOCK', stockX, stockY, 'vertical', 'Колода');
+
+    renderWasteSlots();
+
+    nextRoundBtn.style.right = '30px';
+    nextRoundBtn.style.left = 'auto';
+    nextRoundBtn.style.top = (stockY + V_H + 12) + 'px';
+
+    const wasteY = H - V_H - STACK_SPREAD - 12;
+    wasteToggleBtn.style.left = '20px';
+    wasteToggleBtn.style.top = Math.max(topMargin, wasteY - 40) + 'px';
+}
+
+function renderWasteSlots() {
+    document.querySelectorAll('.waste-slot').forEach(e => e.remove());
+
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const spacing = V_W + GAP;
+    const neededWidth = 4 * spacing + V_W;
+    const maxStart = Math.floor(W / 2 - 2 * V_W - neededWidth - 10);
+    const startX = Math.max(8, Math.min(120, maxStart));
+    const yPos = H - V_H - STACK_SPREAD - 12;
+
+    for (let i = 0; i < currentRound; i++) {
+        addSlot(`WASTE_${i}`, startX + i * spacing, yPos, 'vertical', `Сброс ${i+1}`, true);
+    }
+}
+
+function addSlot(id, x, y, orient, label, isWaste = false, isStack = false) {
+    const div = document.createElement('div');
+    div.className = 'slot ' + orient + (isWaste ? ' waste-slot' : '') + (isStack ? ' stack-slot' : '');
+    div.id = `slot-${id}`;
+    div.style.left = Math.round(x) + 'px';
+    div.style.top = Math.round(y) + 'px';
+    if (label) {
+        const l = document.createElement('div');
+        l.className = 'slot-label';
+        l.textContent = label;
+        div.appendChild(l);
+    }
+    div.addEventListener('click', (e) => {
+        if (!selection) return;
+        e.stopPropagation();
+        tryPlaceSelection(`slot-${id}`);
+    });
+    board.appendChild(div);
+}
+
+function dealInitial() {
+    for (let w = 0; w < 4; w++)
+        for (let i = 0; i < 11; i++)
+            reservesR2[w].push(stockPile.pop());
+
+    tableaus[0] = [reservesR2[0].pop()];
+    tableaus[1] = [reservesR2[2].pop()];
+    tableaus[2] = [reservesR2[3].pop()];
+    tableaus[3] = [reservesR2[1].pop()];
+}
+
+function getRankValue(rank) { return RANKS.indexOf(rank); }
+function isRed(suit) { return suit === '♥' || suit === '♦'; }
+function nextRankName(rank) {
+    const i = getRankValue(rank);
+    return (i >= 0 && i < RANKS.length - 1) ? RANKS[i + 1] : '—';
+}
+
+function render() {
+    document.querySelectorAll('.card, .stack-badge').forEach(e => e.remove());
+
+    foundations.forEach((pile, idx) => renderTopCard(pile, `slot-F${idx}`));
+
+    const tSlots = ['slot-T0', 'slot-T1', 'slot-T2', 'slot-T3'];
+    tableaus.forEach((pile, idx) => renderPile(pile, tSlots[idx]));
+
+    renderTopCard(reserveR1, 'slot-R1');
+
+    const r2Map = [
+        { idx: 0, slot: 'R2_T' },
+        { idx: 1, slot: 'R2_R' },
+        { idx: 2, slot: 'R2_B' },
+        { idx: 3, slot: 'R2_L' }
+    ];
+    const peeking = isPeekActive();
+    r2Map.forEach(m => {
+        const pile = reservesR2[m.idx];
+        if (pile.length === 0) return;
+        if (peeking) renderPile(pile, `slot-${m.slot}`);
+        else renderCard(pile[pile.length-1], `slot-${m.slot}`, { hz: 100 });
+    });
+
+    if (stockPile.length > 0) {
+        const stockSlot = document.getElementById('slot-STOCK');
+        if (stockSlot) {
+            const el = document.createElement('div');
+            el.className = 'card back';
+            el.style.setProperty('--hz', '100');
+            el.onclick = (e) => { e.stopPropagation(); dealStock(); };
+            stockSlot.appendChild(el);
+        }
+    }
+
+    for (let i = 0; i < currentRound; i++) {
+        if (peeking || wasteStackMode) {
+            renderPile(wastePiles[i], `slot-WASTE_${i}`);
+        } else {
+            renderTopCard(wastePiles[i], `slot-WASTE_${i}`);
+        }
+    }
+
+    nextRoundBtn.style.display = (stockPile.length === 0 && currentRound > 1) ? 'block' : 'none';
+}
+
+function renderTopCard(pile, slotId) {
+    const slot = document.getElementById(slotId);
+    if (!slot) return;
+    slot.classList.remove('has-stack');
+    if (pile && pile.length > 0) {
+        renderCard(pile[pile.length - 1], slotId, { hz: 100 });
+    }
+}
+
+function renderPile(pile, slotId) {
+    const slot = document.getElementById(slotId);
+    if (!slot) return;
+
+    const n = pile ? pile.length : 0;
+    slot.classList.toggle('has-stack', n > 1);
+    if (n === 0) return;
+
+    if (n === 1) {
+        renderCard(pile[0], slotId, { hz: 100 });
+        return;
+    }
+
+    const spread = STACK_SPREAD;
+    const M = 12;
+    const maxStep = Math.round(V_W * 0.55);
+    const avail = Math.max(V_W, window.innerWidth - 2 * M - V_W);
+    const fanStep = Math.min(maxStep, avail / (n - 1));
+    const fanWidth = V_W + (n - 1) * fanStep;
+    const rect = slot.getBoundingClientRect();
+    const centerX = rect.left + V_W / 2;
+    let fanLeft = centerX - fanWidth / 2;
+    fanLeft = Math.max(M, Math.min(window.innerWidth - M - fanWidth, fanLeft));
+    const fanRelLeft = fanLeft - rect.left;
+
+    pile.forEach((card, i) => {
+        const isBottom = i === 0;
+        const isTop = i === n - 1;
+        let y = 0, op = 1, pe = 'auto';
+        if (isTop) {
+            y = spread;
+        } else if (!isBottom) {
+            y = spread;
+            op = 0;
+            pe = 'none';
+        }
+
+        renderCard(card, slotId, {
+            x: 0,
+            y,
+            z: isTop ? 30 : 10,
+            op,
+            pe,
+            hx: fanRelLeft + i * fanStep,
+            hy: 0,
+            hz: 1000 + i
+        });
+    });
+
+    if (n > 2) {
+        const badge = document.createElement('div');
+        badge.className = 'stack-badge';
+        badge.textContent = '×' + n;
+        slot.appendChild(badge);
+    }
+}
+
+function renderCard(card, slotId, opts = {}) {
+    const slot = document.getElementById(slotId);
+    if (!slot) return;
+
+    const el = document.createElement('div');
+    el.className = `card ${isRed(card.suit) ? 'red' : 'black'}`;
+
+    const corner = document.createElement('span');
+    corner.className = 'corner';
+    corner.textContent = card.rank + card.suit;
+
+    const main = document.createElement('span');
+    main.className = 'card-main';
+    main.textContent = card.rank + card.suit;
+
+    el.append(corner, main);
+    el.dataset.id = card.id;
+    el.dataset.slot = slotId;
+
+    const { x = 0, y = 0, z = 10, op = 1, pe = 'auto', hx, hy, hz } = opts;
+    el.style.setProperty('--x', x + 'px');
+    el.style.setProperty('--y', y + 'px');
+    el.style.setProperty('--z', z);
+    el.style.setProperty('--op', op);
+    el.style.setProperty('--pe', pe);
+    if (hx !== undefined) el.style.setProperty('--hx', hx + 'px');
+    if (hy !== undefined) el.style.setProperty('--hy', hy + 'px');
+    if (hz !== undefined) el.style.setProperty('--hz', hz);
+
+    if (selection && selection.cardIds.includes(card.id)) {
+        el.classList.add('selected');
+    }
+
+    el.onclick = (e) => handleCardClick(card, slotId, e);
+    slot.appendChild(el);
+}
+
+/* ---------- КЛИКИ / ВЫДЕЛЕНИЕ ---------- */
+
+function handleCardClick(card, sourceSlotId, event) {
+    event.stopPropagation();
+
+    if (selection) {
+        if (selection.cardIds.includes(card.id)) {
+            selection = null;
+            msgBox.textContent = "Выделение снято.";
+            render();
+            return;
+        }
+        tryPlaceSelection(sourceSlotId);
+        return;
+    }
+
+    if (sourceSlotId === 'slot-R1') {
+        msgBox.textContent = "Из центра карты забрать нельзя.";
+        playSound('invalid');
+        return;
+    }
+
+    const sourcePile = getPileBySlotId(sourceSlotId);
+    if (!sourcePile || sourcePile.length === 0) return;
+
+    const idx = sourcePile.findIndex(c => c.id === card.id);
+    if (idx === -1) return;
+
+    // Режим «Никто ничего не видел»: из стены или сброса можно взять любую карту.
+    const isPeekSource = sourceSlotId.startsWith('slot-R2_') || sourceSlotId.startsWith('slot-WASTE_');
+    if (isPeekActive() && isPeekSource) {
+        const srcType = getSourceType(sourceSlotId);
+        selection = {
+            cardIds: [card.id],
+            sourceSlotId,
+            sourceType: srcType,
+            sourceIndex: getSourceIndex(sourceSlotId),
+            cards: [card],
+            peekPull: true
+        };
+        const placeName = sourceSlotId.startsWith('slot-R2_') ? 'Из стены' : 'Из сброса';
+        msgBox.textContent = `${placeName}: ${card.rank}${card.suit}. Выберите, куда положить карту.`;
+        playSound('pick');
+        render();
+        return;
+    }
+
+    const cardsToTake = sourcePile.slice(idx);
+    const isTableau = sourceSlotId.startsWith('slot-T');
+    if (!isTableau && idx !== sourcePile.length - 1) {
+        msgBox.textContent = "Можно брать только верхнюю карту.";
+        playSound('invalid');
+        return;
+    }
+
+    if (isTableau && cardsToTake.length > 1 && !isValidSequence(cardsToTake)) {
+        msgBox.textContent = "Эта группа не является последовательностью в масть.";
+        playSound('invalid');
+        return;
+    }
+
+    const srcType = getSourceType(sourceSlotId);
+    selection = {
+        cardIds: cardsToTake.map(c => c.id),
+        sourceSlotId,
+        sourceType: srcType,
+        sourceIndex: getSourceIndex(sourceSlotId),
+        cards: cardsToTake
+    };
+
+    msgBox.textContent = srcType === 'foundation'
+        ? "Выбрана верхняя карта базы. Кликните по центру — подходящие карты перенесутся пачкой."
+        : `Выбрано: ${cardsToTake.length} карт(ы). Кликните по цели.`;
+    playSound('pick');
+    render();
+}
+
+function getSourceType(slotId) {
+    if (slotId.startsWith('slot-T')) return 'tableau';
+    if (slotId.startsWith('slot-F')) return 'foundation';
+    if (slotId.startsWith('slot-R2_')) return 'reserve2';
+    if (slotId.startsWith('slot-WASTE_')) return 'waste';
+    if (slotId === 'slot-R1') return 'reserve1';
+    return 'unknown';
+}
+
+function getSourceIndex(slotId) {
+    if (slotId.startsWith('slot-T')) return parseInt(slotId.replace('slot-T', ''));
+    if (slotId.startsWith('slot-F')) return parseInt(slotId.replace('slot-F', ''));
+    if (slotId.startsWith('slot-WASTE_')) return parseInt(slotId.replace('slot-WASTE_', ''));
+    if (slotId.startsWith('slot-R2_')) {
+        if (slotId.includes('_T')) return 0;
+        if (slotId.includes('_R')) return 1;
+        if (slotId.includes('_B')) return 2;
+        if (slotId.includes('_L')) return 3;
+    }
+    return -1;
+}
+
+function getPileBySlotId(slotId) {
+    if (slotId.startsWith('slot-T')) return tableaus[parseInt(slotId.replace('slot-T', ''))];
+    if (slotId.startsWith('slot-F')) return foundations[parseInt(slotId.replace('slot-F', ''))];
+    if (slotId.startsWith('slot-WASTE_')) return wastePiles[parseInt(slotId.replace('slot-WASTE_', ''))];
+    if (slotId.startsWith('slot-R2_')) return reservesR2[getSourceIndex(slotId)];
+    if (slotId === 'slot-R1') return reserveR1;
+    return null;
+}
+
+function isValidSequence(cards) {
+    for (let i = 0; i < cards.length - 1; i++) {
+        const a = cards[i], b = cards[i + 1];
+        if (a.suit !== b.suit) return false;
+        if (getRankValue(b.rank) !== getRankValue(a.rank) + 1) return false;
+    }
+    return true;
+}
+
+/* ---------- ЕДИНАЯ ТОЧКА ПЕРЕМЕЩЕНИЯ ---------- */
+
+function tryPlaceSelection(targetSlotId) {
+    const sel = selection;
+    if (!sel) return;
+
+    const group = sel.cards;
+    const bottomCard = group[0];
+    const topCard = group[group.length - 1];
+
+    const targetPile = getPileBySlotId(targetSlotId);
+    if (!targetPile) {
+        msgBox.textContent = "Недопустимая цель.";
+        playSound('invalid');
+        selection = null; render(); return;
+    }
+
+    const targetType = getSourceType(targetSlotId);
+
+    if (targetSlotId === 'slot-R1') {
+        if (tryMoveToCenter(bottomCard, topCard, sel)) {
+            consumePeekIfNeeded(sel);
+            selection = null; render(); updateUndoButton();
+            playSound('place');
+            checkCenterWin(); return;
+        }
+        playSound('invalid');
+        selection = null; render();
+        return;
+    }
+
+    if (targetType === 'foundation') {
+        if (tryMoveToFoundation(topCard, sel, targetSlotId)) {
+            consumePeekIfNeeded(sel);
+            selection = null; render(); checkWin(); updateUndoButton();
+            playSound('place');
+            return;
+        }
+        playSound('invalid');
+        selection = null; render();
+        return;
+    }
+
+    if (targetType === 'tableau') {
+        if (tryMoveToTableau(bottomCard, sel, targetSlotId)) {
+            consumePeekIfNeeded(sel);
+            selection = null; render(); updateUndoButton();
+            playSound('place');
+            return;
+        }
+        playSound('invalid');
+        selection = null; render();
+        return;
+    }
+
+    msgBox.textContent = "На эту стопку карты класть нельзя.";
+    playSound('invalid');
+    selection = null; render();
+}
+
+function removeGroupFromSource(sel) {
+    const srcPile = getPileBySlotId(sel.sourceSlotId);
+    if (!srcPile) return;
+    // Удаляем выбранные карты по id: это работает и для верхней карты/столбца,
+    // и для произвольной карты, вытащенной из стены или сброса в режиме подглядывания.
+    for (let i = srcPile.length - 1; i >= 0; i--) {
+        if (sel.cardIds.includes(srcPile[i].id)) srcPile.splice(i, 1);
+    }
+}
+
+function consumePeekIfNeeded(sel) {
+    if (!sel.peekPull) return;
+    peekAttempts = Math.max(0, peekAttempts - 1);
+    if (peekAttempts === 0) {
+        peekMode = false;
+        const prev = msgBox.textContent;
+        msgBox.textContent = prev + (/[.!?…]$/.test(prev) ? '' : '.') + ' Попытки подглядывания закончились.';
+    }
+    updatePeekUI();
+}
+
+/* ---------- ПРАВИЛА ПРИЁМА ---------- */
+
+function getFoundationBatchForCenter(sel) {
+    const pile = getPileBySlotId(sel.sourceSlotId);
+    if (!pile || pile.length === 0) return [];
+    const topCard = pile[pile.length - 1];
+
+    let expectedSuit, expectedRank;
+    if (reserveR1.length === 0) {
+        expectedSuit = topCard.suit;
+        expectedRank = 0;
+    } else {
+        const ct = reserveR1[reserveR1.length - 1];
+        if (ct.rank === 'K') {
+            expectedSuit = topCard.suit;
+            expectedRank = 0;
+        } else {
+            expectedSuit = ct.suit;
+            expectedRank = getRankValue(ct.rank) + 1;
+        }
+    }
+
+    const batch = [];
+    for (let i = pile.length - 1; i >= 0; i--) {
+        if (expectedRank >= RANKS.length) break;
+        const c = pile[i];
+        if (c.suit !== expectedSuit) break;
+        if (getRankValue(c.rank) !== expectedRank) break;
+        batch.push(c);
+        expectedRank++;
+    }
+    return batch;
+}
+
+function tryMoveToCenter(bottomCardArg, topCardArg, sel) {
+    if (sel.sourceType === 'reserve1') {
+        msgBox.textContent = "Из центра карты забрать нельзя.";
+        return false;
+    }
+    const allowed = ['tableau', 'waste', 'foundation', 'reserve2'];
+    if (!allowed.includes(sel.sourceType)) {
+        msgBox.textContent = "Из этого места в центр класть нельзя.";
+        return false;
+    }
+
+    const fromFoundation = sel.sourceType === 'foundation';
+    let group = sel.cards;
+    if (fromFoundation) {
+        const batch = getFoundationBatchForCenter(sel);
+        if (batch.length > 0) group = batch;
+    }
+    const bottomCard = group[0];
+    const topCard = group[group.length - 1];
+
+    function removeMovedFromSource() {
+        if (fromFoundation) {
+            const pile = getPileBySlotId(sel.sourceSlotId);
+            for (let i = 0; i < group.length; i++) pile.pop();
+        } else {
+            removeGroupFromSource(sel);
+        }
+    }
+
+    function startWithAce(message) {
+        if (group.length > 1 && !isValidSequence(group)) {
+            msgBox.textContent = "Эта группа не является последовательностью в масть.";
+            return false;
+        }
+        snapshot();
+        removeMovedFromSource();
+        reserveR1 = group.slice();
+        msgBox.textContent = message;
+        return true;
+    }
+
+    if (reserveR1.length === 0) {
+        if (bottomCard.rank !== 'A') {
+            msgBox.textContent = fromFoundation
+                ? `В пустой центр можно положить только туза (на базе сверху ${bottomCard.rank}${bottomCard.suit}).`
+                : `В пустой центр можно положить только туза или столбец с тузом внизу. (Выбрана ${bottomCard.rank}${bottomCard.suit})`;
+            return false;
+        }
+        let message;
+        if (group.length > 1) {
+            message = fromFoundation
+                ? `Пачка из ${group.length} карт из Базы в Центр — собираем масть ${bottomCard.suit}.`
+                : `Столбец из ${group.length} карт в Центр — собираем масть ${bottomCard.suit}.`;
+        } else {
+            message = `Туз ${bottomCard.suit} в Центр — собираем масть ${bottomCard.suit}.`;
+        }
+        return startWithAce(message);
+    }
+
+    const centerTop = reserveR1[reserveR1.length - 1];
+
+    if (centerTop.rank === 'K') {
+        if (bottomCard.rank !== 'A') {
+            msgBox.textContent = fromFoundation
+                ? `На собранного короля можно положить только туза (на базе сверху ${bottomCard.rank}${bottomCard.suit}).`
+                : "На собранного короля можно положить только туза (или столбец с тузом внизу).";
+            return false;
+        }
+        let message;
+        if (group.length > 1) {
+            message = fromFoundation
+                ? `Масть ${centerTop.suit} собрана! Начинаем масть ${bottomCard.suit} с пачки из ${group.length} карт из Базы.`
+                : `Масть ${centerTop.suit} собрана! Начинаем масть ${bottomCard.suit} со столбца из ${group.length} карт.`;
+        } else {
+            message = `Масть ${centerTop.suit} собрана! Начинаем масть ${bottomCard.suit} с туза.`;
+        }
+        return startWithAce(message);
+    }
+
+    if (centerTop.suit === bottomCard.suit &&
+        getRankValue(bottomCard.rank) === getRankValue(centerTop.rank) + 1) {
+        snapshot();
+        removeMovedFromSource();
+        group.forEach(c => reserveR1.push(c));
+        if (group.length > 1) {
+            msgBox.textContent = fromFoundation
+                ? `Пачка из ${group.length} карт из Базы в Центр (${bottomCard.rank}${bottomCard.suit}…${topCard.rank}${topCard.suit})`
+                : `Группа из ${group.length} карт в Центр (${bottomCard.rank}${bottomCard.suit}…${topCard.rank}${topCard.suit})`;
+        } else {
+            msgBox.textContent = `В Центр: ${bottomCard.rank}${bottomCard.suit}`;
+        }
+        return true;
+    }
+
+    msgBox.textContent = `В центр на ${centerTop.rank}${centerTop.suit} нужна ${nextRankName(centerTop.rank)}${centerTop.suit}, а не ${bottomCard.rank}${bottomCard.suit}.`;
+    return false;
+}
+
+function tryMoveToFoundation(topCard, sel, targetSlotId) {
+    if (sel.sourceType === 'reserve1') {
+        msgBox.textContent = "Из центра на базу класть нельзя.";
+        return false;
+    }
+
+    const group = sel.cards;
+    if (group.length > 1 && sel.sourceType !== 'tableau') {
+        msgBox.textContent = "На базу можно положить только одну карту.";
+        return false;
+    }
+    if (group.length > 1 && !isValidSequence(group)) {
+        msgBox.textContent = "Эта группа не является последовательностью в масть.";
+        return false;
+    }
+
+    const targetIdx = parseInt(targetSlotId.replace('slot-F', ''));
+    if (topCard.suit !== FOUNDATION_SUITS[targetIdx]) {
+        msgBox.textContent = `База ${targetIdx+1} принимает только ${FOUNDATION_SUITS[targetIdx]}.`;
+        return false;
+    }
+
+    const f = foundations[targetIdx];
+    const pushGroupReversed = () => {
+        for (let i = group.length - 1; i >= 0; i--) f.push(group[i]);
+    };
+
+    if (f.length === 0) {
+        if (topCard.rank === 'K' && f.length + group.length <= 26) {
+            snapshot();
+            removeGroupFromSource(sel);
+            pushGroupReversed();
+            msgBox.textContent = group.length > 1
+                ? `Столбец из ${group.length} карт на Базу ${targetIdx+1}`
+                : `Король ${topCard.suit} на Базу ${targetIdx+1}`;
+            return true;
+        }
+        msgBox.textContent = `На пустую Базу ${targetIdx+1} можно только короля (${FOUNDATION_SUITS[targetIdx]}).`;
+        return false;
+    }
+
+    const top = f[f.length - 1];
+    if (top.rank !== 'A' &&
+        getRankValue(topCard.rank) === getRankValue(top.rank) - 1 &&
+        f.length + group.length <= 26) {
+        snapshot();
+        removeGroupFromSource(sel);
+        pushGroupReversed();
+        msgBox.textContent = group.length > 1
+            ? `Столбец из ${group.length} карт на Базу ${targetIdx+1}`
+            : `Карта на Базу ${targetIdx+1}`;
+        return true;
+    }
+
+    msgBox.textContent = "Карта не подходит на эту базу.";
+    return false;
+}
+
+function tryMoveToTableau(bottomCard, sel, targetSlotId) {
+    const targetIdx = parseInt(targetSlotId.replace('slot-T', ''));
+    if (targetSlotId === sel.sourceSlotId) {
+        msgBox.textContent = "Нельзя положить в ту же стопку.";
+        return false;
+    }
+
+    const t = tableaus[targetIdx];
+
+    if (t.length === 0) {
+        const wallIdx = TABLEAU_WALL_MAP[targetIdx];
+        if (sel.sourceType !== 'reserve2' || sel.sourceIndex !== wallIdx) {
+            msgBox.textContent = `Пустая Игровая ${SIDE_NAMES[targetIdx]} принимает только карту со Стены ${SIDE_NAMES[targetIdx]}.`;
+            return false;
+        }
+        if (sel.cards.length !== 1) {
+            msgBox.textContent = "В пустую игровую можно положить только одну карту.";
+            return false;
+        }
+        snapshot();
+        const card = sel.cards[0];
+        removeGroupFromSource(sel);
+        t.push(card);
+        msgBox.textContent = `Карта со Стены ${SIDE_NAMES[targetIdx]} на Игровую ${SIDE_NAMES[targetIdx]}`;
+        return true;
+    }
+
+    const fromAnyWall = (sel.sourceType === 'reserve2');
+    const fromWaste = (sel.sourceType === 'waste');
+    const fromTableau = (sel.sourceType === 'tableau');
+    if (!fromAnyWall && !fromWaste && !fromTableau) {
+        msgBox.textContent = `На Игровую ${SIDE_NAMES[targetIdx]} можно класть с любой стены или из сброса.`;
+        return false;
+    }
+
+    const top = t[t.length - 1];
+    if (top.suit === bottomCard.suit &&
+        getRankValue(bottomCard.rank) === getRankValue(top.rank) + 1) {
+        snapshot();
+        const group = sel.cards.slice();
+        removeGroupFromSource(sel);
+        group.forEach(c => t.push(c));
+        msgBox.textContent = `Группа из ${group.length} карт на Игровую ${SIDE_NAMES[targetIdx]}`;
+        return true;
+    }
+
+    msgBox.textContent = "Карта не подходит на эту игровую стопку.";
+    return false;
+}
+
+/* ---------- РАЗДАЧА / КОН / ПОБЕДА ---------- */
+
+function dealStock() {
+    if (stockPile.length === 0) {
+        msgBox.textContent = "Колода пуста. Нажмите 'Следующий кон'";
+        return;
+    }
+    selection = null;
+    snapshot();
+    wastePiles[currentWasteIndex].push(stockPile.pop());
+    currentWasteIndex = (currentWasteIndex + 1) % currentRound;
+    playSound('deal');
+    render();
+    updateUndoButton();
+}
+
+function nextRound() {
+    if (stockPile.length > 0) {
+        msgBox.textContent = "Сначала разложите все карты из колоды";
+        return;
+    }
+    if (currentRound <= 1) {
+        msgBox.textContent = "Это последний кон!";
+        return;
+    }
+
+    snapshot();
+    selection = null;
+
+    let allWasteCards = [];
+    for (let i = 0; i < currentRound; i++) {
+        allWasteCards = allWasteCards.concat(wastePiles[i]);
+        wastePiles[i] = [];
+    }
+
+    stockPile = allWasteCards.slice().reverse();
+
+    currentWasteIndex = 0;
+    currentRound--;
+    playSound('deal');
+    renderWasteSlots();
+    render();
+    updateUndoButton();
+    msgBox.textContent = `Новый кон! Теперь ${currentRound} ${currentRound === 1 ? 'столбец' : currentRound < 5 ? 'столбца' : 'столбцов'}. Раздавайте карты из колоды.`;
+}
+
+function checkWin() {
+    const total = foundations.reduce((a, p) => a + p.length, 0);
+    if (total === 104) {
+        msgBox.textContent = "ПОБЕДА!!!";
+        playSound('win');
+        alert("Поздравляем! Вы выиграли!");
+    }
+}
+
+function allCardsCollectedInCenter() {
+    if (reserveR1.length !== 13) return false;
+    if (reserveR1[0].rank !== 'A' || reserveR1[12].rank !== 'K') return false;
+    if (!isValidSequence(reserveR1)) return false;
+    const otherCards =
+        stockPile.length +
+        wastePiles.reduce((sum, p) => sum + p.length, 0) +
+        foundations.reduce((sum, p) => sum + p.length, 0) +
+        tableaus.reduce((sum, p) => sum + p.length, 0) +
+        reservesR2.reduce((sum, p) => sum + p.length, 0);
+    return otherCards === 0;
+}
+
+function checkCenterWin() {
+    if (!allCardsCollectedInCenter()) return false;
+    msgBox.textContent = "Все короли собраны! Начать новую игру?";
+    playSound('win');
+    winModal.classList.remove('hidden');
+    return true;
+}
+
+function hideWinModal() {
+    winModal.classList.add('hidden');
+}
+
+function updateWasteToggle() {
+    wasteToggleBtn.classList.toggle('active', wasteStackMode);
+    wasteToggleBtn.textContent = wasteStackMode ? 'Раскрывать сброс: вкл' : 'Раскрывать сброс: выкл';
+}
+
+/* ---------- РЕЖИМ «НИКТО НИЧЕГО НЕ ВИДЕЛ» ---------- */
+
+function isPeekActive() {
+    return peekMode && peekAttempts > 0;
+}
+
+function updatePeekUI() {
+    peekCount.textContent = String(peekAttempts);
+    const active = isPeekActive();
+    peekBtn.classList.toggle('active', active);
+    peekBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    peekBtn.disabled = peekAttempts <= 0;
+    const label = peekAttempts > 0
+        ? `Режим «Никто ничего не видел»: осталось попыток — ${peekAttempts}`
+        : 'Режим «Никто ничего не видел»: попытки закончились';
+    peekBtn.title = label;
+    peekBtn.setAttribute('aria-label', label);
+}
+
+function applyTheme(themeId, persist = true) {
+    if (!THEMES.some(t => t.id === themeId)) themeId = 'soft';
+    document.documentElement.setAttribute('data-theme', themeId);
+    if (persist) {
+        try { localStorage.setItem(THEME_STORAGE_KEY, themeId); } catch (e) {}
+    }
+    themeOptionsWrap.querySelectorAll('.theme-option').forEach(btn => {
+        const active = btn.dataset.theme === themeId;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+}
+
+function initTheme() {
+    THEMES.forEach(t => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'theme-option';
+        btn.dataset.theme = t.id;
+        btn.setAttribute('aria-pressed', 'false');
+
+        const sw = document.createElement('span');
+        sw.className = 'theme-swatch';
+        sw.style.setProperty('--sw1', t.sw1);
+        sw.style.setProperty('--sw2', t.sw2);
+
+        const name = document.createElement('span');
+        name.textContent = t.name;
+
+        const check = document.createElement('span');
+        check.className = 'theme-check';
+        check.textContent = '✓';
+
+        btn.append(sw, name, check);
+        btn.addEventListener('click', () => applyTheme(t.id));
+        themeOptionsWrap.appendChild(btn);
+    });
+
+    let saved = 'soft';
+    try { saved = localStorage.getItem(THEME_STORAGE_KEY) || 'soft'; } catch (e) {}
+    applyTheme(saved, false);
+}
+
+function setThemePanelOpen(open) {
+    themePanel.classList.toggle('hidden', !open);
+    themeBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+themeBtn.onclick = (e) => {
+    e.stopPropagation();
+    setThemePanelOpen(themePanel.classList.contains('hidden'));
+};
+
+document.addEventListener('click', (e) => {
+    if (themePanel.classList.contains('hidden')) return;
+    if (!themePanel.contains(e.target) && e.target !== themeBtn) {
+        setThemePanelOpen(false);
+    }
+}, true);
+
+newGameBtn.onclick = newGame;
+nextRoundBtn.onclick = nextRound;
+undoBtn.onclick = undo;
+wasteToggleBtn.onclick = () => {
+    wasteStackMode = !wasteStackMode;
+    updateWasteToggle();
+    render();
+    msgBox.textContent = wasteStackMode
+        ? "Сброс: стопки раскрываются при наведении."
+        : "Сброс: показывается только верхняя карта.";
+};
+peekBtn.onclick = () => {
+    if (peekAttempts <= 0) {
+        playSound('invalid');
+        msgBox.textContent = "Попытки подглядывания закончились.";
+        return;
+    }
+    peekMode = !peekMode;
+    selection = null;
+    updatePeekUI();
+    if (peekMode) {
+        playSound('pick');
+        msgBox.textContent = `Режим «Никто ничего не видел» включён. Наведите на стену или сброс и выберите любую карту. Осталось попыток: ${peekAttempts}.`;
+    } else {
+        msgBox.textContent = "Режим «Никто ничего не видел» выключен.";
+    }
+    render();
+};
+winNewGameBtn.onclick = () => { hideWinModal(); newGame(); };
+winStayBtn.onclick = () => { hideWinModal(); };
+winModal.addEventListener('click', (e) => {
+    if (e.target === winModal) hideWinModal();
+});
+
+/* ---------- ПОЛНЫЙ ЭКРАН ---------- */
+function updateFullscreenButton() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    fullscreenBtn.textContent = isFs ? '⛶ Выйти' : '⛶ Экран';
+    fullscreenBtn.title = isFs ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим';
+}
+
+fullscreenBtn.onclick = () => {
+    const el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (exit) exit.call(document).catch(() => {});
+    } else {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (req) req.call(el).catch(() => {});
+    }
+};
+
+document.addEventListener('fullscreenchange', () => {
+    updateFullscreenButton();
+    setTimeout(() => { setupBoard(); render(); }, 150);
+});
+document.addEventListener('webkitfullscreenchange', () => {
+    updateFullscreenButton();
+    setTimeout(() => { setupBoard(); render(); }, 150);
+});
+
+if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled && !document.msFullscreenEnabled) {
+    fullscreenBtn.style.display = 'none';
+}
+updateFullscreenButton();
+
+document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+    }
+    if (e.key === 'Escape') {
+        hideWinModal();
+        setThemePanelOpen(false);
+        selection = null; render();
+    }
+});
+
+initTheme();
+updatePeekUI();
+window.onload = () => { setupBoard(); updateUndoButton(); };
+window.onresize = () => { setupBoard(); render(); };
+window.addEventListener('orientationchange', () => {
+    setTimeout(() => { setupBoard(); render(); }, 300);
+});
+</script>
+</body>
+</html>
