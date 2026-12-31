@@ -337,6 +337,11 @@
 
         .slot.vertical { width: var(--cw); height: var(--ch); }
 
+        .slot.peek-openable {
+            border-color: var(--selection);
+            box-shadow: 0 0 0 2px var(--selection), 0 0 12px var(--selection);
+        }
+
         .slot.has-stack::after {
             content: '';
             position: absolute;
@@ -579,6 +584,52 @@
         .modal-btn.primary { background: var(--modal-primary); }
         .modal-btn.primary:hover { background: var(--modal-primary-hover); }
 
+        /* Выбор карты из стены/сброса в режиме подглядывания на мобильных */
+        .peek-modal-box {
+            width: 390px;
+            max-width: 92vw;
+            max-height: 88vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .peek-modal-box .modal-title { margin-bottom: 4px; }
+        .peek-modal-subtitle { margin-bottom: 12px; }
+        .peek-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+            gap: 8px;
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: 55vh;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            padding: 4px 2px 10px;
+            margin-bottom: 10px;
+        }
+        .peek-card {
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 19px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 1px 1px 4px var(--card-shadow);
+            touch-action: manipulation;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .peek-card.red { color: var(--card-red); }
+        .peek-card.black { color: var(--card-black); }
+        .peek-card:hover { transform: translateY(-2px); box-shadow: 0 3px 8px var(--card-shadow); }
+        .peek-card:active { transform: scale(0.95); }
+
         /* ---------- МОБИЛЬНАЯ АДАПТАЦИЯ (только оформление, разметка та же) ---------- */
         @media (max-width: 720px) {
             .top-btn {
@@ -642,6 +693,15 @@
                 top: var(--y, 0px);
                 z-index: var(--z, 10);
             }
+
+            .peek-modal-box { padding: 16px; max-height: 86vh; }
+            .peek-grid {
+                grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+                gap: 7px;
+                max-height: 58vh;
+            }
+            .peek-card { height: 66px; font-size: 18px; }
+            .peek-card:hover { transform: none; box-shadow: 1px 1px 4px var(--card-shadow); }
         }
     </style>
 </head>
@@ -669,6 +729,16 @@
             <div class="modal-actions">
                 <button id="win-new-game" class="modal-btn primary">Начать новую игру</button>
                 <button id="win-stay" class="modal-btn">Остаться</button>
+            </div>
+        </div>
+    </div>
+    <div id="peek-modal" class="modal-overlay hidden">
+        <div class="modal-box peek-modal-box" role="dialog" aria-modal="true" aria-labelledby="peek-modal-title">
+            <div class="modal-title" id="peek-modal-title">Стопка</div>
+            <div class="modal-text peek-modal-subtitle" id="peek-modal-subtitle">Выберите любую карту</div>
+            <div id="peek-grid" class="peek-grid"></div>
+            <div class="modal-actions">
+                <button id="peek-modal-close" class="modal-btn">Закрыть</button>
             </div>
         </div>
     </div>
@@ -716,6 +786,11 @@ const soundBtn = document.getElementById('sound-btn');
 const fullscreenBtn = document.getElementById('fullscreen-btn');
 const peekBtn = document.getElementById('peek-btn');
 const peekCount = document.getElementById('peek-count');
+const peekModal = document.getElementById('peek-modal');
+const peekModalTitle = document.getElementById('peek-modal-title');
+const peekModalSubtitle = document.getElementById('peek-modal-subtitle');
+const peekGrid = document.getElementById('peek-grid');
+const peekModalClose = document.getElementById('peek-modal-close');
 
 const THEMES = [
     { id: 'soft',    name: 'Мягкий зелёный', sw1: '#34735b', sw2: '#f6f3ea' },
@@ -907,6 +982,7 @@ function undo() {
     if (historyStack.length === 0) return;
     const snap = historyStack.pop();
     hideWinModal();
+    closePeekPicker();
     restoreSnapshot(snap);
     playSound('undo');
     msgBox.textContent = "Ход отменён.";
@@ -918,6 +994,7 @@ function updateUndoButton() {
 
 function newGame() {
     hideWinModal();
+    closePeekPicker();
     const deck = createDeck();
     foundations = [[], [], [], []];
     tableaus = [[], [], [], []];
@@ -1078,6 +1155,7 @@ function render() {
         { idx: 3, slot: 'R2_L' }
     ];
     const peeking = isPeekActive();
+    updatePeekableSlots();
     r2Map.forEach(m => {
         const pile = reservesR2[m.idx];
         if (pile.length === 0) return;
@@ -1241,19 +1319,9 @@ function handleCardClick(card, sourceSlotId, event) {
     // Режим «Никто ничего не видел»: из стены или сброса можно взять любую карту.
     const isPeekSource = sourceSlotId.startsWith('slot-R2_') || sourceSlotId.startsWith('slot-WASTE_');
     if (isPeekActive() && isPeekSource) {
-        const srcType = getSourceType(sourceSlotId);
-        selection = {
-            cardIds: [card.id],
-            sourceSlotId,
-            sourceType: srcType,
-            sourceIndex: getSourceIndex(sourceSlotId),
-            cards: [card],
-            peekPull: true
-        };
-        const placeName = sourceSlotId.startsWith('slot-R2_') ? 'Из стены' : 'Из сброса';
-        msgBox.textContent = `${placeName}: ${card.rank}${card.suit}. Выберите, куда положить карту.`;
-        playSound('pick');
-        render();
+        // На мобильных наведения нет — открываем список карт стопки для выбора.
+        if (isMobileLayout()) openPeekPicker(sourceSlotId);
+        else selectPeekCard(card, sourceSlotId);
         return;
     }
 
@@ -1739,6 +1807,64 @@ function isPeekActive() {
     return peekMode && peekAttempts > 0;
 }
 
+function updatePeekableSlots() {
+    const active = isPeekActive() && isMobileLayout();
+    document.querySelectorAll('.slot').forEach(slot => {
+        const eligible = slot.id.startsWith('slot-R2_') || slot.id.startsWith('slot-WASTE_');
+        slot.classList.toggle('peek-openable', active && eligible);
+    });
+}
+
+function selectPeekCard(card, sourceSlotId) {
+    const srcType = getSourceType(sourceSlotId);
+    selection = {
+        cardIds: [card.id],
+        sourceSlotId,
+        sourceType: srcType,
+        sourceIndex: getSourceIndex(sourceSlotId),
+        cards: [card],
+        peekPull: true
+    };
+    const placeName = sourceSlotId.startsWith('slot-R2_') ? 'Из стены' : 'Из сброса';
+    msgBox.textContent = `${placeName}: ${card.rank}${card.suit}. Выберите, куда положить карту.`;
+    playSound('pick');
+    render();
+}
+
+function openPeekPicker(slotId) {
+    const pile = getPileBySlotId(slotId);
+    if (!pile || pile.length === 0) return;
+
+    const slot = document.getElementById(slotId);
+    const labelEl = slot && slot.querySelector('.slot-label');
+    const label = labelEl ? labelEl.textContent : 'Стопка';
+    peekModalTitle.textContent = `${label} — карт: ${pile.length}`;
+    peekModalSubtitle.textContent = 'Нажмите на карту, чтобы выбрать её';
+
+    peekGrid.innerHTML = '';
+    // Показываем сверху вниз: верхняя карта стопки — первой.
+    pile.slice().reverse().forEach(card => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `peek-card ${isRed(card.suit) ? 'red' : 'black'}`;
+        btn.textContent = card.rank + card.suit;
+        btn.setAttribute('aria-label', `Выбрать ${card.rank}${card.suit}`);
+        btn.addEventListener('click', () => {
+            closePeekPicker();
+            selectPeekCard(card, slotId);
+        });
+        peekGrid.appendChild(btn);
+    });
+    peekGrid.scrollTop = 0;
+    peekModal.classList.remove('hidden');
+}
+
+function closePeekPicker() {
+    if (!peekModal || peekModal.classList.contains('hidden')) return;
+    peekModal.classList.add('hidden');
+    peekGrid.innerHTML = '';
+}
+
 function updatePeekUI() {
     peekCount.textContent = String(peekAttempts);
     const active = isPeekActive();
@@ -1845,6 +1971,10 @@ winStayBtn.onclick = () => { hideWinModal(); };
 winModal.addEventListener('click', (e) => {
     if (e.target === winModal) hideWinModal();
 });
+peekModalClose.onclick = closePeekPicker;
+peekModal.addEventListener('click', (e) => {
+    if (e.target === peekModal) closePeekPicker();
+});
 
 /* ---------- ПОЛНЫЙ ЭКРАН ---------- */
 function updateFullscreenButton() {
@@ -1885,6 +2015,7 @@ document.addEventListener('keydown', (e) => {
     }
     if (e.key === 'Escape') {
         hideWinModal();
+        closePeekPicker();
         setThemePanelOpen(false);
         selection = null; render();
     }
