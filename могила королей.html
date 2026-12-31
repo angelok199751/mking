@@ -284,9 +284,49 @@
         #fullscreen-btn { display: none; right: 480px; background-color: var(--btn-theme); }
         #fullscreen-btn:hover { background-color: var(--btn-theme-hover); }
 
-        #message {
+        #peek-btn {
             position: absolute;
             top: 20px;
+            left: 20px;
+            z-index: 5000;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 38px;
+            min-width: 62px;
+            padding: 0 12px;
+            border: none;
+            border-radius: 999px;
+            background-color: var(--toggle-bg);
+            color: var(--btn-text);
+            font-size: 15px;
+            font-weight: bold;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+            white-space: nowrap;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+        }
+        #peek-btn:hover { background-color: var(--toggle-hover); }
+        #peek-btn:active { transform: scale(0.96); }
+        #peek-btn.active {
+            background-color: var(--selection);
+            color: #1f2328;
+            box-shadow: 0 0 0 2px var(--selection), 0 0 16px var(--selection);
+        }
+        #peek-btn:disabled {
+            opacity: 0.5;
+            cursor: default;
+            background-color: var(--btn-disabled);
+            color: var(--btn-text);
+            box-shadow: none;
+        }
+        #peek-btn .peek-icon { font-size: 17px; line-height: 1; }
+
+        #message {
+            position: absolute;
+            top: 62px;
             left: 20px;
             font-size: 14px;
             color: var(--msg-text);
@@ -294,7 +334,7 @@
             padding: 8px 16px;
             border-radius: 5px;
             z-index: 5000;
-            max-width: min(55vw, max(220px, calc(100vw - 535px)));
+            max-width: 230px;
         }
 
         .slot {
@@ -579,6 +619,16 @@
             #fullscreen-btn { right: 200px; display: inline-flex; }
             #fullscreen-btn::before { content: '⛶'; }
 
+            #peek-btn {
+                top: 8px;
+                left: 8px;
+                height: 40px;
+                min-width: 56px;
+                padding: 0 10px;
+                font-size: 14px;
+            }
+            #peek-btn .peek-icon { font-size: 17px; }
+
             #message {
                 top: 52px;
                 left: 8px;
@@ -618,6 +668,7 @@
 
 <div id="game-container">
     <div id="message">Нажмите "Новая Игра"</div>
+    <button id="peek-btn" aria-pressed="false" title="Режим «Никто ничего не видел»"><span class="peek-icon" aria-hidden="true">👁️</span><span id="peek-count">5</span></button>
     <button id="sound-btn" class="top-btn" aria-pressed="true" title="Включить или выключить звуки карт">Звук: вкл</button>
     <button id="fullscreen-btn" class="top-btn" title="Полноэкранный режим">⛶ Экран</button>
     <button id="theme-btn" class="top-btn" aria-haspopup="true" aria-expanded="false">Тема ▾</button>
@@ -664,6 +715,10 @@ let historyStack = [];
 let selection = null;
 let wasteStackMode = false;
 
+const PEEK_MAX_ATTEMPTS = 5;
+let peekAttempts = PEEK_MAX_ATTEMPTS;
+let peekMode = false;
+
 const board = document.getElementById('board');
 const msgBox = document.getElementById('message');
 const nextRoundBtn = document.getElementById('next-round-btn');
@@ -678,6 +733,8 @@ const themePanel = document.getElementById('theme-panel');
 const themeOptionsWrap = document.getElementById('theme-options');
 const soundBtn = document.getElementById('sound-btn');
 const fullscreenBtn = document.getElementById('fullscreen-btn');
+const peekBtn = document.getElementById('peek-btn');
+const peekCount = document.getElementById('peek-count');
 
 const THEMES = [
     { id: 'soft',    name: 'Мягкий зелёный', sw1: '#34735b', sw2: '#f6f3ea' },
@@ -843,7 +900,8 @@ function snapshot() {
         foundations: foundations.map(p => p.map(c => ({...c}))),
         tableaus: tableaus.map(p => p.map(c => ({...c}))),
         reservesR2: reservesR2.map(p => p.map(c => ({...c}))),
-        reserveR1: reserveR1.map(c => ({...c}))
+        reserveR1: reserveR1.map(c => ({...c})),
+        peekAttempts: peekAttempts
     });
     updateUndoButton();
 }
@@ -857,7 +915,9 @@ function restoreSnapshot(snap) {
     tableaus = snap.tableaus.map(p => p.map(c => ({...c})));
     reservesR2 = snap.reservesR2.map(p => p.map(c => ({...c})));
     reserveR1 = snap.reserveR1.map(c => ({...c}));
+    peekAttempts = typeof snap.peekAttempts === 'number' ? snap.peekAttempts : PEEK_MAX_ATTEMPTS;
     selection = null;
+    updatePeekUI();
     render();
     updateUndoButton();
 }
@@ -888,7 +948,10 @@ function newGame() {
     currentRound = 5;
     historyStack = [];
     selection = null;
+    peekAttempts = PEEK_MAX_ATTEMPTS;
+    peekMode = false;
 
+    updatePeekUI();
     setupBoard();
     dealInitial();
     render();
@@ -1033,9 +1096,12 @@ function render() {
         { idx: 2, slot: 'R2_B' },
         { idx: 3, slot: 'R2_L' }
     ];
+    const peeking = isPeekActive();
     r2Map.forEach(m => {
         const pile = reservesR2[m.idx];
-        if (pile.length > 0) renderCard(pile[pile.length-1], `slot-${m.slot}`, { hz: 100 });
+        if (pile.length === 0) return;
+        if (peeking) renderPile(pile, `slot-${m.slot}`);
+        else renderCard(pile[pile.length-1], `slot-${m.slot}`, { hz: 100 });
     });
 
     if (stockPile.length > 0) {
@@ -1050,7 +1116,7 @@ function render() {
     }
 
     for (let i = 0; i < currentRound; i++) {
-        if (wasteStackMode) {
+        if (peeking || wasteStackMode) {
             renderPile(wastePiles[i], `slot-WASTE_${i}`);
         } else {
             renderTopCard(wastePiles[i], `slot-WASTE_${i}`);
@@ -1191,6 +1257,25 @@ function handleCardClick(card, sourceSlotId, event) {
     const idx = sourcePile.findIndex(c => c.id === card.id);
     if (idx === -1) return;
 
+    // Режим «Никто ничего не видел»: из стены или сброса можно взять любую карту.
+    const isPeekSource = sourceSlotId.startsWith('slot-R2_') || sourceSlotId.startsWith('slot-WASTE_');
+    if (isPeekActive() && isPeekSource) {
+        const srcType = getSourceType(sourceSlotId);
+        selection = {
+            cardIds: [card.id],
+            sourceSlotId,
+            sourceType: srcType,
+            sourceIndex: getSourceIndex(sourceSlotId),
+            cards: [card],
+            peekPull: true
+        };
+        const placeName = sourceSlotId.startsWith('slot-R2_') ? 'Из стены' : 'Из сброса';
+        msgBox.textContent = `${placeName}: ${card.rank}${card.suit}. Выберите, куда положить карту.`;
+        playSound('pick');
+        render();
+        return;
+    }
+
     const cardsToTake = sourcePile.slice(idx);
     const isTableau = sourceSlotId.startsWith('slot-T');
     if (!isTableau && idx !== sourcePile.length - 1) {
@@ -1282,6 +1367,7 @@ function tryPlaceSelection(targetSlotId) {
 
     if (targetSlotId === 'slot-R1') {
         if (tryMoveToCenter(bottomCard, topCard, sel)) {
+            consumePeekIfNeeded(sel);
             selection = null; render(); updateUndoButton();
             playSound('place');
             checkCenterWin(); return;
@@ -1293,6 +1379,7 @@ function tryPlaceSelection(targetSlotId) {
 
     if (targetType === 'foundation') {
         if (tryMoveToFoundation(topCard, sel, targetSlotId)) {
+            consumePeekIfNeeded(sel);
             selection = null; render(); checkWin(); updateUndoButton();
             playSound('place');
             return;
@@ -1304,6 +1391,7 @@ function tryPlaceSelection(targetSlotId) {
 
     if (targetType === 'tableau') {
         if (tryMoveToTableau(bottomCard, sel, targetSlotId)) {
+            consumePeekIfNeeded(sel);
             selection = null; render(); updateUndoButton();
             playSound('place');
             return;
@@ -1321,11 +1409,22 @@ function tryPlaceSelection(targetSlotId) {
 function removeGroupFromSource(sel) {
     const srcPile = getPileBySlotId(sel.sourceSlotId);
     if (!srcPile) return;
-    for (let i = 0; i < sel.cards.length; i++) {
-        const last = srcPile[srcPile.length - 1];
-        if (last && sel.cardIds.includes(last.id)) srcPile.pop();
-        else break;
+    // Удаляем выбранные карты по id: это работает и для верхней карты/столбца,
+    // и для произвольной карты, вытащенной из стены или сброса в режиме подглядывания.
+    for (let i = srcPile.length - 1; i >= 0; i--) {
+        if (sel.cardIds.includes(srcPile[i].id)) srcPile.splice(i, 1);
     }
+}
+
+function consumePeekIfNeeded(sel) {
+    if (!sel.peekPull) return;
+    peekAttempts = Math.max(0, peekAttempts - 1);
+    if (peekAttempts === 0) {
+        peekMode = false;
+        const prev = msgBox.textContent;
+        msgBox.textContent = prev + (/[.!?…]$/.test(prev) ? '' : '.') + ' Попытки подглядывания закончились.';
+    }
+    updatePeekUI();
 }
 
 /* ---------- ПРАВИЛА ПРИЁМА ---------- */
@@ -1653,6 +1752,25 @@ function updateWasteToggle() {
     wasteToggleBtn.textContent = wasteStackMode ? 'Раскрывать сброс: вкл' : 'Раскрывать сброс: выкл';
 }
 
+/* ---------- РЕЖИМ «НИКТО НИЧЕГО НЕ ВИДЕЛ» ---------- */
+
+function isPeekActive() {
+    return peekMode && peekAttempts > 0;
+}
+
+function updatePeekUI() {
+    peekCount.textContent = String(peekAttempts);
+    const active = isPeekActive();
+    peekBtn.classList.toggle('active', active);
+    peekBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    peekBtn.disabled = peekAttempts <= 0;
+    const label = peekAttempts > 0
+        ? `Режим «Никто ничего не видел»: осталось попыток — ${peekAttempts}`
+        : 'Режим «Никто ничего не видел»: попытки закончились';
+    peekBtn.title = label;
+    peekBtn.setAttribute('aria-label', label);
+}
+
 function applyTheme(themeId, persist = true) {
     if (!THEMES.some(t => t.id === themeId)) themeId = 'soft';
     document.documentElement.setAttribute('data-theme', themeId);
@@ -1724,6 +1842,23 @@ wasteToggleBtn.onclick = () => {
         ? "Сброс: стопки раскрываются при наведении."
         : "Сброс: показывается только верхняя карта.";
 };
+peekBtn.onclick = () => {
+    if (peekAttempts <= 0) {
+        playSound('invalid');
+        msgBox.textContent = "Попытки подглядывания закончились.";
+        return;
+    }
+    peekMode = !peekMode;
+    selection = null;
+    updatePeekUI();
+    if (peekMode) {
+        playSound('pick');
+        msgBox.textContent = `Режим «Никто ничего не видел» включён. Наведите на стену или сброс и выберите любую карту. Осталось попыток: ${peekAttempts}.`;
+    } else {
+        msgBox.textContent = "Режим «Никто ничего не видел» выключен.";
+    }
+    render();
+};
 winNewGameBtn.onclick = () => { hideWinModal(); newGame(); };
 winStayBtn.onclick = () => { hideWinModal(); };
 winModal.addEventListener('click', (e) => {
@@ -1775,6 +1910,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 initTheme();
+updatePeekUI();
 window.onload = () => { setupBoard(); updateUndoButton(); };
 window.onresize = () => { setupBoard(); render(); };
 window.addEventListener('orientationchange', () => {
